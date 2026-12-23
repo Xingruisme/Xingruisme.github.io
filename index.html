@@ -375,6 +375,69 @@ button.contact-chip { font-family: inherit; cursor: pointer; }
 }
 @media print { .reveal { opacity: 1; transform: none; } }
 
+/* ── ARTISTIC LAYER ── */
+[data-theme="light"] { --warm: #c4694a; --gold: #d9a53f; --card: rgba(255,255,255,.68); }
+[data-theme="dark"]  { --warm: #e08a6a; --gold: #f0c46a; --card: rgba(255,255,255,.045); }
+body {
+  background-image:
+    radial-gradient(620px 520px at 0% 12%, color-mix(in srgb, var(--warm) 15%, transparent), transparent 70%),
+    radial-gradient(700px 600px at 100% 45%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    radial-gradient(600px 500px at 10% 85%, color-mix(in srgb, var(--gold) 15%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+.header { position: relative; isolation: isolate; }
+#hero-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.header h1, .section h2, .pub-title, .entry-role, .research-statement, .game-head {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+}
+.header h1 { font-size: 40px; line-height: 1.15; }
+.photo { border-radius: 999px 999px 14px 14px; box-shadow: 10px 10px 0 color-mix(in srgb, var(--gold) 38%, transparent); }
+.section h2 {
+  font-size: 23px; font-weight: 600; letter-spacing: 0; text-transform: none;
+  color: var(--text); border-bottom: 0; display: flex; align-items: center; gap: 12px;
+}
+.section h2::before { content: "\2726"; color: var(--warm); font-size: 15px; }
+.section h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--accent), transparent); opacity: .5; }
+.research-statement {
+  font-size: 20px; font-style: italic; border-left: 0; padding: 18px 22px; margin-top: 18px;
+  border-radius: 16px; background: linear-gradient(120deg,
+    color-mix(in srgb, var(--warm) 14%, transparent), color-mix(in srgb, var(--accent) 14%, transparent));
+}
+.pub, .entry {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 18px 20px; margin-bottom: 14px;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+.pub { border-left: 4px solid var(--warm); }
+.entry { border-left: 4px solid var(--accent); }
+#projects .entry { border-left-color: var(--gold); }
+.pub:hover, .entry:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(0,0,0,.09); }
+.pub:hover { border-left-color: var(--warm); }
+.pub-venue { background: var(--warm); border-radius: 99px; padding: 2px 10px; }
+.entry-project { margin-bottom: 4px; }
+.more-btn {
+  font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--accent);
+  background: var(--acc-dim); border: 0; border-radius: 99px; padding: 4px 13px; margin-top: 6px;
+}
+.entry-bullets { margin-top: 10px; }
+.is-folded { display: none; }
+.interest-item { border-radius: 99px; background: var(--card); }
+#game-open {
+  position: fixed; left: 16px; bottom: 16px; z-index: 900; cursor: pointer;
+  font: 600 13px inherit; font-family: inherit; color: #fff; background: var(--accent);
+  border: 0; border-radius: 99px; padding: 10px 16px; box-shadow: 0 6px 18px rgba(0,0,0,.2);
+}
+#game-panel {
+  position: fixed; left: 16px; bottom: 66px; z-index: 901; width: 260px;
+  background: #17201c; color: #f3eedd; border-radius: 18px; padding: 12px;
+  box-shadow: 0 16px 40px rgba(0,0,0,.35);
+}
+#game-panel[hidden] { display: none; }
+.game-head { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; }
+#game-canvas { display: block; width: 236px; height: 300px; border-radius: 12px; cursor: crosshair; touch-action: manipulation; }
+@media print { .is-folded { display: block !important; } .more-btn, #game-open, #game-panel, #hero-art { display: none !important; } }
+@media (max-width: 700px) { #climb-canvas, #climb-msg { display: none !important; } }
+
 </style>
 </head>
 <body>
@@ -1509,6 +1572,127 @@ function toggleTheme() {
     }
     setTimeout(() => { btn.textContent = 'Copy email'; }, 1800);
   });
+})();
+</script>
+
+<button type="button" id="game-open" aria-expanded="false" aria-controls="game-panel">&#10024; Catch fireflies</button>
+<div id="game-panel" hidden>
+  <div class="game-head"><span id="game-score">Score 0</span><span id="game-time">30s</span></div>
+  <canvas id="game-canvas" width="472" height="600" aria-label="Firefly catching game"></canvas>
+</div>
+
+<script>
+(function () {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  /* fold long details away */
+  function folder(targets, more, less, after) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'more-btn'; b.textContent = more;
+    b.setAttribute('aria-expanded', 'false');
+    targets.forEach(t => t.classList.add('is-folded'));
+    b.addEventListener('click', () => {
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', open);
+      b.textContent = open ? less : more;
+      targets.forEach(t => t.classList.toggle('is-folded', !open));
+    });
+    after.after(b);
+  }
+  document.querySelectorAll('.entry').forEach(e => {
+    const list = e.querySelector('.entry-bullets');
+    if (list) folder([list], 'Show details', 'Hide details', e.querySelector('.entry-project'));
+  });
+  const news = [...document.querySelectorAll('.ntl-item')];
+  if (news.length > 4) folder(news.slice(4), 'Show earlier news', 'Show less', document.querySelector('.news-timeline'));
+
+  /* fireflies behind the header, drawn toward the pointer */
+  const header = document.querySelector('.header');
+  const art = document.createElement('canvas');
+  art.id = 'hero-art'; art.setAttribute('aria-hidden', 'true');
+  header.prepend(art);
+  const ac = art.getContext('2d');
+  let pointer = null;
+  header.addEventListener('pointermove', e => {
+    const r = art.getBoundingClientRect(); pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
+  });
+  header.addEventListener('pointerleave', () => pointer = null);
+  const motes = Array.from({ length: 38 }, () => ({ x: Math.random(), y: Math.random(), vx: rand(-.3, .3), vy: rand(-.3, .3), r: rand(1.5, 4), t: rand(0, 6) }));
+  let placed = false;
+  function glow(c, x, y, r, color, alpha) {
+    c.fillStyle = color;
+    c.globalAlpha = alpha * .22; c.beginPath(); c.arc(x, y, r * 3, 0, 7); c.fill();
+    c.globalAlpha = alpha; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+    c.globalAlpha = 1;
+  }
+  function drawArt() {
+    const w = art.clientWidth, h = art.clientHeight;
+    if (art.width !== w || art.height !== h) { art.width = w; art.height = h; }
+    if (!placed) { motes.forEach(m => { m.x *= w; m.y *= h; }); placed = true; }
+    ac.clearRect(0, 0, w, h);
+    const gold = getComputedStyle(document.documentElement).getPropertyValue('--gold').trim();
+    motes.forEach(m => {
+      if (pointer && Math.hypot(pointer.x - m.x, pointer.y - m.y) < 160) {
+        m.vx += (pointer.x - m.x) * .0004; m.vy += (pointer.y - m.y) * .0004;
+      }
+      m.vx = Math.max(-.8, Math.min(.8, m.vx * .995 + rand(-.02, .02)));
+      m.vy = Math.max(-.8, Math.min(.8, m.vy * .995 + rand(-.02, .02)));
+      m.x = (m.x + m.vx + w) % w; m.y = (m.y + m.vy + h) % h; m.t += .03;
+      glow(ac, m.x, m.y, m.r, gold, .35 + .3 * Math.sin(m.t));
+    });
+    if (!calm) requestAnimationFrame(drawArt);
+  }
+  drawArt();
+
+  /* the game */
+  const open = document.getElementById('game-open'), panel = document.getElementById('game-panel');
+  const cv = document.getElementById('game-canvas'), c = cv.getContext('2d');
+  c.scale(2, 2);
+  const W = 236, H = 300;
+  let flies = [], score = 0, left = 30, state = 'ready', frame = 0, last = 0;
+  const newFly = () => ({ x: rand(20, W - 20), y: rand(20, H - 20), vx: rand(-45, 45), vy: rand(-45, 45), t: rand(0, 6) });
+  function hud() {
+    document.getElementById('game-score').textContent = 'Score ' + score;
+    document.getElementById('game-time').textContent = Math.ceil(left) + 's';
+  }
+  function tick(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    c.fillStyle = '#0f1714'; c.fillRect(0, 0, W, H);
+    if (state === 'play') { left = Math.max(0, left - dt); if (!left) state = 'over'; hud(); }
+    flies.forEach(f => {
+      if (state === 'play') {
+        f.x += f.vx * dt; f.y += f.vy * dt;
+        if (f.x < 10 || f.x > W - 10) { f.vx *= -1; f.x = Math.max(10, Math.min(W - 10, f.x)); }
+        if (f.y < 10 || f.y > H - 10) { f.vy *= -1; f.y = Math.max(10, Math.min(H - 10, f.y)); }
+      }
+      f.t += dt * 4;
+      glow(c, f.x, f.y, 4, '#f0c46a', .7 + .3 * Math.sin(f.t));
+    });
+    if (state !== 'play') {
+      c.fillStyle = '#f3eedd'; c.textAlign = 'center'; c.font = '16px Georgia, serif';
+      c.fillText(state === 'over' ? 'You caught ' + score + '!' : 'Tap the fireflies', W / 2, H / 2 - 8);
+      c.font = '12px sans-serif';
+      c.fillText(state === 'over' ? 'Tap to play again' : 'Tap to start', W / 2, H / 2 + 16);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  cv.addEventListener('pointerdown', e => {
+    if (state !== 'play') {
+      score = 0; left = 30; state = 'play'; flies = Array.from({ length: 6 }, newFly); hud(); return;
+    }
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const i = flies.findIndex(f => Math.hypot(f.x - x, f.y - y) < 20);
+    if (i >= 0) { score++; flies[i] = newFly(); hud(); }
+  });
+  function show(on) {
+    panel.hidden = !on; open.setAttribute('aria-expanded', on);
+    open.innerHTML = on ? '&#10005; Close game' : '&#10024; Catch fireflies';
+    cancelAnimationFrame(frame);
+    if (on) { state = 'ready'; score = 0; left = 30; flies = Array.from({ length: 6 }, newFly); hud(); last = performance.now(); frame = requestAnimationFrame(tick); }
+  }
+  open.addEventListener('click', () => show(panel.hidden));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) show(false); });
 })();
 </script>
 
