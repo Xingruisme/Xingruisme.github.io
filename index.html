@@ -128,6 +128,22 @@ nav {
   stroke-linecap: round; stroke-linejoin: round;
 }
 
+.contact-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 8px;
+  font-size: 13px; color: var(--muted);
+  border: 1px solid var(--border); background: var(--surface);
+}
+.contact-chip:hover {
+  color: var(--accent); border-color: var(--accent);
+  background: var(--acc-dim); text-decoration: none;
+}
+.contact-chip svg {
+  width: 14px; height: 14px; flex-shrink: 0;
+  stroke: currentColor; fill: none; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
 /* ── SECTION ── */
 .section { margin-bottom: 48px; }
 .section h2 {
@@ -372,6 +388,9 @@ nav {
     <div class="contact-row">
       <a href="mailto:Xingruisme@gmail.com" class="contact-icon-link" title="Xingruisme@gmail.com">
         <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>
+      </a>
+      <a href="https://www.linkedin.com/in/xingru-chen-72aa51448/" class="contact-icon-link" title="LinkedIn" aria-label="LinkedIn" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-4 0v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
       </a>
       <span class="contact-plain">
         <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -727,6 +746,10 @@ nav {
     <a href="mailto:Xingruisme@gmail.com" class="contact-chip">
       <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>
       Xingruisme@gmail.com
+    </a>
+    <a href="https://www.linkedin.com/in/xingru-chen-72aa51448/" class="contact-chip" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-4 0v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+      LinkedIn
     </a>
   </div>
 </section>
