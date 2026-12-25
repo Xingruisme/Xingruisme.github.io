@@ -438,6 +438,45 @@ body {
 @media print { .is-folded { display: block !important; } .more-btn, #game-open, #game-panel, #hero-art { display: none !important; } }
 @media (max-width: 700px) { #climb-canvas, #climb-msg { display: none !important; } }
 
+/* ── LAYOUT ── */
+.portrait { display: block; position: relative; width: 100%; max-width: 320px; aspect-ratio: 4 / 5;
+  overflow: hidden; border-radius: 999px 999px 18px 18px;
+  box-shadow: 12px 12px 0 color-mix(in srgb, var(--gold) 38%, transparent); }
+.portrait .photo { position: absolute; width: 240%; max-width: none; height: auto; left: -87.5%; top: -98.7%; border-radius: 0; box-shadow: none; }
+.header { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; margin-bottom: 30px; }
+.header .contact-row { justify-content: center; }
+.intro .header-tagline { max-width: none; font-size: 21px; line-height: 1.65; color: var(--text); margin-bottom: 48px;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
+.intro .header-tagline::first-letter { float: left; font-size: 62px; line-height: .95; padding: 4px 10px 0 0; color: var(--warm); }
+
+#publications { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+#publications > h2, #publications > p { grid-column: 1 / -1; margin-bottom: 0; }
+#publications .pub { margin: 0; border-left-width: 1px; border-top: 5px solid var(--warm); }
+
+#projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+#projects > h2 { grid-column: 1 / -1; margin-bottom: 4px; }
+#projects .entry { display: flex; flex-direction: column-reverse; justify-content: flex-end; margin: 0; border-left-width: 1px; border-top: 5px solid var(--gold); }
+#projects .entry-date { text-align: left; margin-bottom: 8px; }
+
+#education .timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; padding-left: 0; }
+#education .timeline::before, #education .tl-item::before { content: none; }
+#education .tl-item { margin: 0; padding: 16px 18px; border-radius: 16px; background: var(--card); border: 1px solid var(--border); }
+#education .tl-logo { width: 44px; height: 44px; }
+
+#honors { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+#honors > h2 { grid-column: 1 / -1; margin-bottom: 6px; }
+#honors .honor { margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); }
+#honors .honor::before { content: "\2605"; position: static; display: block; color: var(--gold); margin-bottom: 4px; }
+
+@media (min-width: 1000px) {
+  nav { padding: 0 104px 0 max(24px, calc(50% - 596px)); }
+  .page { max-width: 1240px; display: grid; grid-template-columns: 300px minmax(0, 1fr); column-gap: 52px; padding-right: 108px; align-content: start; }
+  .page > * { grid-column: 2; min-width: 0; }
+  .page > .header { grid-column: 1; grid-row: 1 / span 30; position: sticky; top: 80px; align-self: start; margin: 0; }
+  #game-open { left: auto; right: 96px; }
+  #game-panel { left: auto; right: 96px; }
+}
+
 </style>
 </head>
 <body>
@@ -463,16 +502,10 @@ body {
 <div class="page">
 
 <!-- HEADER -->
-<header class="header" id="about">
-  <img src="photo.jpg" alt="Xingru Chen" class="photo">
+<header class="header">
+  <a class="portrait" href="photo.jpg" target="_blank" title="See the full photo"><img src="photo.jpg" alt="Xingru Chen" class="photo"></a>
   <div class="header-info">
     <h1>Xingru Chen</h1>
-    <p class="header-tagline">
-      I study human-computer interaction, AR, and AI &mdash; driven by an open question:
-      what would the next generation of interaction feel like if it were genuinely warmer,
-      more attuned to people, more in tune with how we inhabit the world?
-      I am a third-year undergraduate, expecting to graduate in June 2027, and am looking for PhD or Master&rsquo;s programs starting Fall 2027.
-    </p>
     <div class="contact-row">
       <a href="mailto:Xingruisme@gmail.com" class="contact-icon-link" title="Xingruisme@gmail.com">
         <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>
@@ -487,6 +520,13 @@ body {
     </div>
   </div>
 </header>
+
+<div class="intro"><p class="header-tagline">
+      I study human-computer interaction, AR, and AI &mdash; driven by an open question:
+      what would the next generation of interaction feel like if it were genuinely warmer,
+      more attuned to people, more in tune with how we inhabit the world?
+      I am a third-year undergraduate, expecting to graduate in June 2027, and am looking for PhD or Master&rsquo;s programs starting Fall 2027.
+    </p></div>
 
 <!-- ABOUT -->
 <section class="section bio" id="about">
@@ -801,7 +841,7 @@ body {
 </section>
 
 <!-- HONORS -->
-<section class="section">
+<section class="section" id="honors">
   <h2>Honors &amp; Awards</h2>
   <div class="honor"><strong>Mitacs Globalink Research Internship</strong> (admitted), University of New Brunswick (Dec 2025)</div>
   <div class="honor"><strong>3rd Prize</strong>, National College Digital Media Technology and Creativity Competition, Beijing Division (Oct 2025)</div>
@@ -915,7 +955,7 @@ function toggleTheme() {
   window.addEventListener('resize', () => {
     H = window.innerHeight;
     canvas.height = H;
-    reset();
+    initHolds(); initClimber();
   });
 
   function accent() {
